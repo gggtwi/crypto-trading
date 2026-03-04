@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Optional
 import yaml
@@ -51,10 +52,22 @@ CryptoTradingConfig = Config
 
 
 def load_config(path: str = "config.yaml") -> Config:
-    """Load configuration from YAML file."""
+    """Load configuration from YAML file with environment variable support."""
     config_path = Path(path)
     if config_path.exists():
         with open(config_path) as f:
             data = yaml.safe_load(f) or {}
-        return Config(**data)
-    return Config()
+        config = Config(**data)
+    else:
+        config = Config()
+    
+    # Override with environment variables if set
+    env_api_key = os.environ.get("BINANCE_API_KEY")
+    env_api_secret = os.environ.get("BINANCE_API_SECRET")
+    
+    if env_api_key:
+        config.exchange.api_key = env_api_key
+    if env_api_secret:
+        config.exchange.api_secret = env_api_secret
+    
+    return config
