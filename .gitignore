@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+data/
+*.db
+*.parquet
+.key
+config.local.yaml
+.idea/
+.vscode/

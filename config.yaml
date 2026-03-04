@@ -1,0 +1,21 @@
+exchange:
+  name: binance
+  testnet: true
+
+risk_control:
+  auto_execute_limit: 200
+  confirmation_limit: 1000
+  daily_limit: 5000
+  timeout_seconds: 60
+
+notification:
+  feishu:
+    webhook_url: ""
+    enabled: false
+
+storage:
+  db_path: "data/crypto.db"
+  klines_path: "data/klines"
+  encryption:
+    enabled: true
+    key_file: "data/.key"
