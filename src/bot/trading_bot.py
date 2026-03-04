@@ -71,6 +71,10 @@ class TradingBot:
             "daily_limit": daily_status["limit"]
         }
     
+    def get_positions(self) -> Dict[str, float]:
+        """Get current positions."""
+        return self.executor.get_positions()
+    
     def execute_signal(self, signal: Dict[str, Any]) -> Dict[str, Any]:
         """Execute a trading signal."""
         if not self._is_running:
@@ -98,12 +102,10 @@ class TradingBot:
         klines = self.client.get_klines(symbol, timeframe, limit=limit)
         
         import pandas as pd
+        # OHLCV format: [timestamp, open, high, low, close, volume]
         df = pd.DataFrame(klines, columns=[
-            "timestamp", "open", "high", "low", "close", "volume",
-            "close_time", "quote_volume", "trades", "taker_buy_base",
-            "taker_buy_quote", "ignore"
+            "timestamp", "open", "high", "low", "close", "volume"
         ])
-        df = df[["timestamp", "open", "high", "low", "close", "volume"]]
         df = df.astype(float)
         
         return df
