@@ -43,6 +43,11 @@ class Config(BaseModel):
     risk_control: RiskControlConfig = RiskControlConfig()
     notification: NotificationConfig = NotificationConfig()
     storage: StorageConfig = StorageConfig()
+    initial_balance: float = Field(10000, gt=0)
+
+
+# Alias for backwards compatibility
+CryptoTradingConfig = Config
 
 
 def load_config(path: str = "config.yaml") -> Config:
