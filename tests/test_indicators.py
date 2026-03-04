@@ -66,10 +66,5 @@ def test_vwap(sample_data):
 
 def test_atr(sample_data):
     """Test Average True Range."""
-    atr = TechnicalIndicators.atr(
-        sample_data["high"],
-        sample_data["low"],
-        sample_data["close"],
-        period=14
-    )
+    atr = TechnicalIndicators.atr(sample_data, period=14)
     assert len(atr) == len(sample_data)
