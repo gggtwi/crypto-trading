@@ -1,0 +1,22 @@
+[Unit]
+Description=Crypto Trading Bot
+After=network.target
+
+[Service]
+Type=simple
+User=cxin
+WorkingDirectory=/home/cxin/.openclaw/workspace-task-worker-1/crypto-trading
+ExecStart=/usr/bin/python3 -m src.main --daemon --paper
+ExecStop=/usr/bin/python3 -m src.main --stop
+Restart=on-failure
+RestartSec=10
+
+# Environment
+Environment="PYTHONUNBUFFERED=1"
+
+# Logs
+StandardOutput=append:/home/cxin/.openclaw/workspace-task-worker-1/crypto-trading/data/crypto_trading.log
+StandardError=append:/home/cxin/.openclaw/workspace-task-worker-1/crypto-trading/data/crypto_trading.log
+
+[Install]
+WantedBy=multi-user.target

@@ -182,6 +182,79 @@ storage = CryptoStorage()
 storage.store_api_key("binance", "your_api_key", "your_secret")
 ```
 
+## Daemon Mode & Deployment
+
+### Background Service
+
+Run the trading bot as a background daemon:
+
+```bash
+# Start daemon (paper trading mode)
+./scripts/start.sh start
+
+# Check status
+./scripts/start.sh status
+
+# Stop daemon
+./scripts/start.sh stop
+
+# Live trading (requires confirmation)
+./scripts/start.sh live
+```
+
+### Direct Python Commands
+
+```bash
+# Run as daemon
+python3 -m src.main --daemon --paper
+
+# Check status
+python3 -m src.main --status
+
+# Stop daemon
+python3 -m src.main --stop
+
+# Live trading (dangerous!)
+python3 -m src.main --daemon --live
+```
+
+### Systemd Service (Linux)
+
+Install as a system service:
+
+```bash
+# Copy service file
+sudo cp scripts/crypto-trading.service /etc/systemd/system/
+
+# Reload systemd
+sudo systemctl daemon-reload
+
+# Enable and start
+sudo systemctl enable crypto-trading
+sudo systemctl start crypto-trading
+
+# Check status
+sudo systemctl status crypto-trading
+
+# View logs
+tail -f data/crypto_trading.log
+```
+
+### Service Management
+
+| Command | Description |
+|---------|-------------|
+| `./scripts/start.sh start` | Start paper trading daemon |
+| `./scripts/start.sh stop` | Stop daemon |
+| `./scripts/start.sh status` | Show status JSON |
+| `./scripts/start.sh live` | Start live trading (requires confirmation) |
+
+### Files
+
+- `data/crypto_trading.pid` - PID file for daemon process
+- `data/crypto_trading.log` - Daemon log file
+- `scripts/crypto-trading.service` - Systemd service definition
+
 ## License
 
 MIT
