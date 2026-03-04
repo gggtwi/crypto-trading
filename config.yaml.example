@@ -1,0 +1,20 @@
+# Crypto Trading Tool 配置示例
+# 复制此文件为 config.yaml 并填入实际值
+
+exchange:
+  name: binance
+  testnet: true              # 使用测试网络（安全）
+  api_key: ""                # Binance API Key
+  api_secret: ""             # Binance API Secret
+
+risk_control:
+  auto_execute_limit: 200    # 低于此金额自动执行
+  confirmation_limit: 1000   # 高于此金额需要确认
+  daily_limit: 5000          # 每日交易限额
+  timeout_seconds: 60        # 确认超时时间
+
+notification:
+  feishu_webhook: ""         # 飞书机器人 Webhook URL
+  feishu_secret: ""          # 飞书签名密钥（可选）
+
+initial_balance: 10000       # 回测初始资金
