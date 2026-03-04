@@ -1,64 +1,191 @@
 # Crypto Trading Tool
 
-A Python-based cryptocurrency trading tool with technical analysis, backtesting, and risk management capabilities.
+A cryptocurrency trading skill for OpenClaw that enables market analysis, strategy development, backtesting, and automated trading on Binance.
 
 ## Features
 
-- **Data Management**: Fetch and store kline data from exchanges
-- **Technical Analysis**: Built-in indicators and custom analysis tools
-- **Strategy Engine**: Define and test trading strategies
-- **Backtesting**: Historical strategy performance evaluation
-- **Risk Management**: Position sizing and risk controls
-- **Notifications**: Feishu integration for alerts
+- **Market Data**: Real-time and historical data from Binance
+- **Technical Analysis**: 8+ indicators (MA, EMA, RSI, MACD, Bollinger Bands, ATR, OBV, VWAP)
+- **Pattern Recognition**: Candlestick patterns (Doji, Hammer, Shooting Star, Engulfing)
+- **Strategy DSL**: Define trading strategies in YAML
+- **Backtesting**: Test strategies on historical data
+- **Paper Trading**: Risk-free simulation mode
+- **Live Trading**: Real trading with safety controls
+- **Risk Management**: Daily limits, auto-execute thresholds, trade confirmations
+- **Notifications**: Feishu integration for trade alerts
 
-## Project Structure
+## Quick Start
 
-```
-crypto-trading/
-├── src/
-│   ├── data/       # Data fetching and storage
-│   ├── ta/         # Technical analysis
-│   ├── strategy/   # Trading strategies
-│   ├── backtest/   # Backtesting engine
-│   ├── risk/       # Risk management
-│   ├── notify/     # Notification system
-│   └── skill/      # Agent skills
-├── tests/          # Unit tests
-├── data/           # Data storage
-│   └── klines/     # Kline data files
-├── docs/           # Documentation
-│   └── plans/      # Development plans
-├── config.yaml     # Configuration
-└── requirements.txt
+### Installation
+
+```bash
+cd crypto-trading
+pip install -r requirements.txt
 ```
 
-## Setup
+### Basic Usage
 
-1. Create a virtual environment:
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate
-   ```
+```python
+from src.skill.interface import CryptoTradingSkill
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+skill = CryptoTradingSkill()
 
-3. Configure `config.yaml` with your settings
+# Get price
+result = skill.handle_command("price BTCUSDT")
+print(result)  # {'symbol': 'BTCUSDT', 'price': '43250.50', ...}
+
+# Run backtest
+result = skill.handle_command("backtest BTCUSDT 30d")
+print(result['metrics'])  # {'total_return': 0.15, 'win_rate': 0.65, ...}
+
+# Start paper trading
+skill.handle_command("start")
+skill.handle_command("buy BTCUSDT 100")
+```
+
+### Command Line
+
+```bash
+# Available commands:
+price BTCUSDT              # Get current price
+klines BTCUSDT 1h          # Get candlestick data
+status                     # Show bot status
+start                      # Start paper trading
+stop                       # Stop bot
+buy BTCUSDT 100            # Buy (paper trade)
+sell BTCUSDT 50            # Sell (paper trade)
+backtest BTCUSDT 30d       # Run backtest
+help                       # Show all commands
+```
 
 ## Configuration
 
-Edit `config.yaml` to set:
-- Exchange settings (default: Binance testnet)
-- Risk control limits
-- Notification preferences
-- Storage paths
+Edit `config.yaml`:
 
-## Usage
+```yaml
+exchange:
+  name: binance
+  testnet: true              # Use testnet for safety
 
-(To be documented as modules are developed)
+risk_control:
+  auto_execute_limit: 200    # Auto-execute trades < $200
+  confirmation_limit: 1000   # Require confirmation > $1000
+  daily_limit: 5000          # Max $5000 per day
+  timeout_seconds: 60        # Confirmation timeout
+
+notification:
+  feishu_webhook: ""         # Your Feishu webhook URL
+
+initial_balance: 10000       # Starting balance for backtests
+```
+
+## Strategy Development
+
+Create strategies in `strategies/` directory:
+
+```yaml
+# strategies/my_strategy.yaml
+name: trend_following
+symbol: BTCUSDT
+timeframe: 1h
+
+entry:
+  condition: "ema_12 > ema_26 and rsi < 70"
+  action: buy
+  amount: 100
+
+exit:
+  take_profit: 0.05    # 5% profit
+  stop_loss: 0.02      # 2% loss
+
+risk:
+  max_position: 500
+  max_trades_per_day: 5
+```
+
+### Supported Indicators
+
+| Indicator | Variable | Description |
+|-----------|----------|-------------|
+| Price | `close`, `open`, `high`, `low`, `volume` | OHLCV data |
+| SMA | `sma_10`, `sma_20`, `sma_50` | Simple Moving Averages |
+| EMA | `ema_12`, `ema_26` | Exponential Moving Averages |
+| RSI | `rsi`, `rsi_14` | Relative Strength Index |
+| MACD | `macd`, `macd_signal`, `macd_hist` | MACD indicators |
+| Bollinger | `bb_upper`, `bb_middle`, `bb_lower` | Bollinger Bands |
+
+## Architecture
+
+```
+src/
+├── bot/              # TradingBot orchestrator
+│   └── trading_bot.py
+├── data/             # Data layer
+│   ├── binance_client.py
+│   ├── websocket_client.py
+│   ├── database.py
+│   ├── kline_storage.py
+│   └── crypto_storage.py
+├── ta/               # Technical analysis
+│   ├── indicators.py
+│   └── patterns.py
+├── strategy/         # Strategy engine
+│   ├── models.py
+│   ├── dsl_parser.py
+│   └── engine.py
+├── backtest/         # Backtesting
+│   └── engine.py
+├── trade/            # Trade execution
+│   └── executor.py
+├── risk/             # Risk management
+│   └── controller.py
+├── notify/           # Notifications
+│   └── feishu.py
+├── config.py         # Configuration
+└── skill/            # OpenClaw interface
+    └── interface.py
+```
+
+## Testing
+
+```bash
+# Run all tests
+pytest tests/ -v
+
+# Run specific test file
+pytest tests/test_indicators.py -v
+
+# Run with coverage
+pytest tests/ --cov=src --cov-report=html
+```
+
+## Safety Features
+
+1. **Paper Trading Default**: All trades are simulated unless `paper=False`
+2. **Testnet Mode**: Binance client uses testnet by default
+3. **Daily Limits**: Maximum trading amount per day
+4. **Auto-Execute Threshold**: Small trades execute automatically
+5. **Confirmation Required**: Large trades need manual confirmation
+6. **Encrypted API Keys**: API keys stored with Fernet encryption
+
+## API Key Setup
+
+1. Create Binance API key at https://www.binance.com/en/my/settings/api-management
+2. Enable spot trading permissions only (no withdraw)
+3. For testing, use testnet: https://testnet.binance.vision/
+4. Store keys securely using the crypto storage module
+
+```python
+from src.data.crypto_storage import CryptoStorage
+
+storage = CryptoStorage()
+storage.store_api_key("binance", "your_api_key", "your_secret")
+```
 
 ## License
 
 MIT
+
+## Contributing
+
+Contributions welcome! Please read the architecture docs and add tests for new features.
